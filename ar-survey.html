@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>استبيان BeyonDegrees — اكتشاف مسارك الأكاديمي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blue-1: #1863DC; --blue-2: #0274BE; --blue-light: #6BA3FF;
+      --blue-pale: rgba(24,99,220,0.12);
+      --bg-base: #07080F; --bg-navy: #0D1120;
+      --bg-card: rgba(255,255,255,0.045); --bg-card-2: rgba(255,255,255,0.07);
+      --bg-input: rgba(255,255,255,0.055);
+      --border: rgba(255,255,255,0.09); --border-2: rgba(255,255,255,0.14);
+      --t1: #FFFFFF; --t2: rgba(255,255,255,0.70);
+      --t3: rgba(255,255,255,0.38); --t4: rgba(255,255,255,0.20);
+      --t-blue: #7BB3FF;
+      --grad-blue: linear-gradient(135deg, #1863DC 0%, #0274BE 100%);
+      --grad-bg: linear-gradient(160deg, #07080F 0%, #0D1120 50%, #07080F 100%);
+      --font-ar: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      --font-lat: 'Segoe UI', system-ui, sans-serif;
+      --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html { direction: rtl; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body {
+      font-family: var(--font-ar); font-size: 15px; line-height: 1.7;
+      letter-spacing: 0; color: var(--t1); background: var(--grad-bg);
+      height: 100%; overflow: hidden;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    }
+    .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+    .orb-1 { width: 560px; height: 560px; background: radial-gradient(circle, rgba(24,99,220,0.13) 0%, transparent 68%); top: -180px; inset-inline-start: -140px; }
+    .orb-2 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(2,116,190,0.09) 0%, transparent 68%); bottom: -80px; inset-inline-end: -100px; }
+    .orb-3 { width: 220px; height: 220px; background: radial-gradient(circle, rgba(107,163,255,0.06) 0%, transparent 70%); top: 45%; inset-inline-start: 50%; transform: translateX(-50%); }
+    .app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh; max-width: 840px; margin-inline: auto; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 18px; padding-top: calc(13px + var(--safe-top));
+      background: rgba(7,8,15,0.88);
+      backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      border-block-end: 1px solid var(--border); flex-shrink: 0; gap: 12px;
+    }
+    .logo { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--grad-blue);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: #fff; font-family: var(--font-lat);
+      box-shadow: 0 2px 12px rgba(24,99,220,0.45); flex-shrink: 0;
+    }
+    .logo-name {
+      font-size: 15px; font-weight: 700; direction: ltr; unicode-bidi: embed;
+      font-family: var(--font-lat);
+      background: linear-gradient(135deg, #5A9BFF 0%, #1863DC 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; white-space: nowrap;
+    }
+    .progress-wrap { text-align: center; flex: 1; min-width: 0; }
+    .progress-label { font-size: 11px; font-weight: 500; color: var(--t3); margin-block-end: 5px; white-space: nowrap; }
+    .progress-track { width: min(140px, 100%); height: 4px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; margin-inline: auto; }
+    .progress-fill { height: 100%; width: 0%; background: var(--grad-blue); border-radius: 100px; transition: width 0.7s cubic-bezier(0.4,0,0.2,1); }
+    .progress-count { font-size: 12px; font-weight: 700; color: var(--t-blue); margin-block-start: 5px; direction: ltr; unicode-bidi: embed; display: inline-block; }
+    .status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--t3); white-space: nowrap; flex-shrink: 0; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,0.5); animation: pulse-dot 2.5s ease-in-out infinite; flex-shrink: 0; }
+    .status.offline .status-dot { background: #f87171; box-shadow: none; animation: none; }
+    @keyframes pulse-dot {
+      0%   { box-shadow: 0 0 0 0   rgba(74,222,128,0.5); }
+      70%  { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+      100% { box-shadow: 0 0 0 0   rgba(74,222,128,0); }
+    }
+    .messages {
+      flex: 1; overflow-y: auto; overflow-x: hidden; padding: 18px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth; overscroll-behavior: contain;
+    }
+    .messages::-webkit-scrollbar { width: 3px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+    .row { display: flex; align-items: flex-end; gap: 8px; animation: fade-up 0.28s ease both; }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .row.bot  { justify-content: flex-start; }
+    .row.user { justify-content: flex-end; }
+    .av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; align-self: flex-end; }
+    .av-bot  { background: var(--grad-blue); box-shadow: 0 2px 8px rgba(24,99,220,0.4); }
+    .av-user { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+    .bubble { max-width: 74%; padding: 11px 16px; font-size: 15px; direction: rtl; text-align: right; line-height: 1.80; word-break: break-word; overflow-wrap: anywhere; }
+    .bubble.bot { background: var(--bg-card-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: var(--r-xl) var(--r-sm) var(--r-xl) var(--r-xl); color: var(--t1); }
+    .bubble.user { background: var(--grad-blue); border-radius: var(--r-sm) var(--r-xl) var(--r-xl) var(--r-xl); color: #fff; font-weight: 600; box-shadow: 0 2px 12px rgba(24,99,220,0.35); }
+    .timestamp { font-size: 10px; color: var(--t4); margin-block-start: 3px; padding-inline: 4px; direction: ltr; unicode-bidi: embed; display: block; }
+    .row.bot  .timestamp { text-align: right; }
+    .row.user .timestamp { text-align: left; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; justify-content: flex-start; }
+    .chip { padding: 7px 18px; border-radius: 100px; border: 1px solid var(--border-2); background: var(--bg-input); color: var(--t2); font-family: var(--font-ar); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.15s; user-select: none; }
+    .chip:hover:not(:disabled) { background: var(--blue-pale); border-color: var(--blue-1); color: var(--t-blue); transform: translateY(-1px); }
+    .chip:active:not(:disabled) { transform: translateY(0); }
+    .chip:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+    .typing-wrap { display: flex; align-items: center; gap: 5px; padding: 6px 2px; }
+    .dot-t { width: 7px; height: 7px; border-radius: 50%; background: var(--t-blue); animation: bounce-dot 1.3s ease-in-out infinite; opacity: 0.7; }
+    .dot-t:nth-child(1) { animation-delay: 0s; }
+    .dot-t:nth-child(2) { animation-delay: 0.18s; }
+    .dot-t:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes bounce-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+    /* ── Loading Fanar state ── */
+    .loading-card {
+      background: rgba(24,99,220,0.08);
+      border: 1px solid rgba(24,99,220,0.2);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      text-align: center;
+      animation: fade-up 0.4s ease;
+    }
+    .loading-spinner {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(107,163,255,0.2);
+      border-top-color: var(--blue-1);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--t2); line-height: 1.7; }
+
+    /* ── Email input state ── */
+    .email-card {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      animation: fade-up 0.4s ease;
+    }
+    .email-card-title { font-size: 15px; font-weight: 700; color: #fbbf24; margin-block-end: 6px; }
+    .email-card-sub   { font-size: 13px; color: var(--t2); margin-block-end: 14px; line-height: 1.7; }
+    .email-input-row  { display: flex; gap: 8px; align-items: center; }
+    .email-inp {
+      flex: 1; background: var(--bg-input); border: 1px solid var(--border-2);
+      border-radius: 100px; padding: 10px 16px; color: var(--t1);
+      font-family: var(--font-ar); font-size: 14px;
+      direction: ltr; text-align: left; outline: none;
+      transition: border-color 0.2s;
+    }
+    .email-inp:focus { border-color: #f59e0b; }
+    .email-inp::placeholder { color: var(--t3); }
+    .email-send-btn {
+      padding: 10px 18px; border-radius: 100px; border: none;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white; font-family: var(--font-ar); font-size: 13px;
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: opacity 0.18s, transform 0.15s;
+    }
+    .email-send-btn:hover  { opacity: 0.9; transform: translateY(-1px); }
+    .email-send-btn:active { transform: translateY(0); }
+    .email-send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .email-error { font-size: 12px; color: #f87171; margin-block-start: 8px; display: none; }
+
+    .error-banner {
+      display: none; margin: 0 16px 10px; padding: 10px 14px;
+      border-radius: var(--r-md); background: rgba(239,68,68,0.10);
+      border: 1px solid rgba(239,68,68,0.28); color: #fca5a5;
+      font-size: 13px; direction: rtl; text-align: right; animation: fade-up 0.2s ease;
+    }
+    .input-area {
+      flex-shrink: 0; background: rgba(7,8,15,0.88);
+      backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      border-block-start: 1px solid var(--border); padding: 12px 16px;
+      padding-bottom: calc(12px + var(--safe-bottom));
+    }
+    .input-row { display: flex; align-items: center; gap: 10px; }
+    .inp {
+      flex: 1; min-width: 0; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 26px; padding: 11px 18px; color: var(--t1);
+      font-family: var(--font-ar); font-size: 15px; font-weight: 400;
+      direction: rtl; text-align: right; outline: none;
+      transition: border-color 0.2s, background 0.2s; -webkit-appearance: none;
+    }
+    .inp:focus { border-color: var(--blue-1); background: rgba(255,255,255,0.075); }
+    .inp::placeholder { color: var(--t3); font-weight: 400; }
+    .inp:disabled { opacity: 0.40; cursor: not-allowed; }
+    .send-btn {
+      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+      background: var(--grad-blue); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 18px;
+      transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+      box-shadow: 0 2px 10px rgba(24,99,220,0.4);
+    }
+    .send-btn:hover:not(:disabled)  { transform: scale(1.08); box-shadow: 0 4px 18px rgba(24,99,220,0.55); }
+    .send-btn:active:not(:disabled) { transform: scale(0.96); }
+    .send-btn:disabled { opacity: 0.32; cursor: not-allowed; box-shadow: none; }
+    .send-icon { display: inline-block; transform: scaleX(-1); line-height: 1; }
+    .divider { display: flex; align-items: center; gap: 10px; color: var(--t3); font-size: 11px; font-weight: 500; padding: 2px 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .completed-card { background: linear-gradient(135deg, rgba(24,99,220,0.12) 0%, rgba(2,116,190,0.08) 100%); border: 1px solid rgba(24,99,220,0.25); border-radius: var(--r-lg); padding: 24px 20px; text-align: center; animation: fade-up 0.4s ease; margin: 8px 0; }
+    .completed-icon  { font-size: 40px; margin-block-end: 12px; display: block; }
+    .completed-title { font-size: 18px; font-weight: 800; color: var(--t1); margin-block-end: 8px; }
+    .completed-sub   { font-size: 14px; color: var(--t2); line-height: 1.7; }
+    @media (max-width: 500px) { .bubble { max-width: 84%; font-size: 14.5px; } .logo-name { display: none; } .status span { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <div class="app" role="main">
+    <header class="header" role="banner">
+      <div class="logo" aria-label="BeyonDegrees"></div>
+      <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="progressRegion">
+        <div class="progress-label">التقدم في الاستبيان</div>
+        <div class="progress-track"><div class="progress-fill" id="pFill"></div></div>
+        <div class="progress-count" id="pCount">0 / 30</div>
+      </div>
+      <div class="status" id="statusEl" aria-live="polite">
+        <span>متصل</span>
+        <div class="status-dot" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <div class="messages" id="msgs" role="log" aria-label="محادثة الاستبيان" aria-live="polite" aria-relevant="additions">
+      <div class="divider">بداية الاستبيان</div>
+      <div class="row bot">
+        <div class="bubble bot">
+          مرحباً بك! 👋<br><br>
+          أنا مستشارك الأكاديمي الذكي من <strong>BeyonDegrees</strong>.<br>
+          سأساعدك في اكتشاف مجال دراستك المناسب من خلال <strong>30 سؤالاً</strong> بسيطاً.<br><br>
+          للإجابة على كل سؤال، اكتب الرقم المناسب:<br><br>
+          <strong>١</strong> — أوافق بشدة&nbsp;&nbsp;<strong>٢</strong> — أوافق<br>
+          <strong>٣</strong> — محايد&nbsp;&nbsp;&nbsp;&nbsp;<strong>٤</strong> — لا أوافق<br><br>
+          اكتب <strong>ابدأ</strong> عندما تكون مستعداً 👇
+        </div>
+        <div class="av av-bot" aria-hidden="true">🤖</div>
+      </div>
+      <div class="row bot" id="startChipRow">
+        <div class="chips" id="startChips" aria-label="خيارات سريعة">
+          <button class="chip" onclick="sendChip('ابدأ')" aria-label="ابدأ الاستبيان">ابدأ الاستبيان ✨</button>
+        </div>
+        <div style="width:32px;flex-shrink:0"></div>
+      </div>
+    </div>
+
+    <div class="error-banner" id="errBanner" role="alert" aria-live="assertive"></div>
+
+    <footer class="input-area" role="contentinfo">
+      <div class="chips" id="ansChips" style="display:none; margin-bottom:10px" aria-label="خيارات الإجابة">
+        <button class="chip" onclick="sendChip('1')" aria-label="أوافق بشدة">١ — أوافق بشدة</button>
+        <button class="chip" onclick="sendChip('2')" aria-label="أوافق">٢ — أوافق</button>
+        <button class="chip" onclick="sendChip('3')" aria-label="محايد">٣ — محايد</button>
+        <button class="chip" onclick="sendChip('4')" aria-label="لا أوافق">٤ — لا أوافق</button>
+      </div>
+      <div class="input-row">
+        <input class="inp" id="inp" type="text" inputmode="text"
+          placeholder="اكتب ابدأ، أو 1 - 2 - 3 - 4 ..."
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          aria-label="أدخل إجابتك" onkeydown="onKey(event)"/>
+        <button class="send-btn" id="sendBtn" onclick="send()" aria-label="إرسال" title="إرسال">
+          <span class="send-icon" aria-hidden="true">➤</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  // ══════════════════════════════════════════════════
+  //  CONFIG — استبدل بمفاتيحك
+  // ══════════════════════════════════════════════════
+  const API_KEY       = 'app-BHzP8sokAdPbw4wjo7ORPqZO';
+  const API_BASE      = 'https://api.dify.ai/v1';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrClitE7F-3VDXT3WKpk3zLMeP2mhPDICHropgDXSmN8VpEoPAXneE2ZmJOOS1nDU/exec';
+
+  // ══════════════════════════════════════════════════
+  //  STATE
+  // ══════════════════════════════════════════════════
+  let convId        = '';
+  let answerCnt     = 0;
+  let busy          = false;
+  let surveyDone    = false;
+  let started       = false;
+  let waitingEmail  = false;  // ← true khi Fanar fail, đang chờ nhập email
+  let emailSent     = false;  // ← true sau khi đã gửi email 1 lần
+
+  const userId = 'ar-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+
+  // ══════════════════════════════════════════════════
+  //  PROGRESS
+  // ══════════════════════════════════════════════════
+  function updateProgress(n) {
+    answerCnt = Math.min(n, 30);
+    const pct = (answerCnt / 30) * 100;
+    document.getElementById('pFill').style.width = pct + '%';
+    document.getElementById('pCount').textContent = answerCnt + ' / 30';
+    document.getElementById('progressRegion').setAttribute('aria-valuenow', answerCnt);
+  }
+
+  function nowTime() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+
+  // ══════════════════════════════════════════════════
+  //  MESSAGE HELPERS
+  // ══════════════════════════════════════════════════
+  function addMsg(html, role) {
+    const msgs = document.getElementById('msgs');
+    const row  = document.createElement('div');
+    row.className = 'row ' + role;
+    const ts = `<span class="timestamp" aria-hidden="true">${nowTime()}</span>`;
+    if (role === 'bot') {
+      row.innerHTML = `<div class="bubble bot">${html}${ts}</div><div class="av av-bot" aria-hidden="true">🤖</div>`;
+    } else {
+      row.innerHTML = `<div class="av av-user" aria-hidden="true">👤</div><div class="bubble user">${html}${ts}</div>`;
+    }
+    const startRow = document.getElementById('startChipRow');
+    if (startRow) startRow.remove();
+    msgs.appendChild(row);
+    scrollDown();
+    return row;
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('msgs');
+    const row  = document.createElement('div');
+    row.id = 'typingRow'; row.className = 'row bot';
+    row.setAttribute('aria-label', 'جارٍ الكتابة...');
+    row.innerHTML = `<div class="bubble bot"><div class="typing-wrap" aria-hidden="true"><div class="dot-t"></div><div class="dot-t"></div><div class="dot-t"></div></div></div><div class="av av-bot" aria-hidden="true">🤖</div>`;
+    msgs.appendChild(row);
+    scrollDown();
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typingRow');
+    if (el) el.remove();
+  }
+
+  // ── Loading card (khi đang chờ Fanar eval sau 30 câu) ──
+  function showLoadingCard() {
+    const msgs = document.getElementById('msgs');
+    const div  = document.createElement('div');
+    div.id = 'loadingCard';
+    div.className = 'loading-card';
+    div.innerHTML = `
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <div class="loading-text">
+        جارٍ تحليل إجاباتك وإعداد تقريرك الأكاديمي...<br>
+        <span style="font-size:12px;color:var(--t3)">قد يستغرق ذلك لحظة، يرجى الانتظار</span>
+      </div>`;
+    msgs.appendChild(div);
+    scrollDown();
+  }
+
+  function hideLoadingCard() {
+    const el = document.getElementById('loadingCard');
+    if (el) el.remove();
+  }
+
+  // ── Email input card — hiện sau khi Dify hỏi email ──
+  // Nội dung thông báo đã do Dify xuất ra trong bubble bot rồi
+  // Card này chỉ cung cấp input field để user nhập email
+  function showEmailCard() {
+    if (waitingEmail) return; // chống duplicate
+    waitingEmail = true;
+    document.getElementById('ansChips').style.display = 'none';
+    setUI(false);
+
+    const msgs = document.getElementById('msgs');
+    const div  = document.createElement('div');
+    div.id = 'emailCard';
+    div.innerHTML = `
+      <div class="email-card">
+        <div class="email-input-row">
+          <input class="email-inp" id="emailInp" type="email" inputmode="email"
+            placeholder="example@gmail.com" autocomplete="email" autocorrect="off"
+            autocapitalize="off" spellcheck="false" aria-label="أدخل بريدك الإلكتروني"
+            onkeydown="onEmailKey(event)"/>
+          <button class="email-send-btn" id="emailSendBtn" onclick="submitEmail()">إرسال</button>
+        </div>
+        <div class="email-error" id="emailError">يرجى إدخال بريد إلكتروني صحيح</div>
+      </div>`;
+    msgs.appendChild(div);
+    scrollDown();
+    setTimeout(() => {
+      const inp = document.getElementById('emailInp');
+      if (inp) inp.focus();
+    }, 300);
+  }
+
+  function onEmailKey(e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitEmail(); }
+  }
+
+  // ── Submit email → Apps Script ──
+  async function submitEmail() {
+    if (emailSent) return; // chặn gửi 2 lần
+
+    const inp = document.getElementById('emailInp');
+    const btn = document.getElementById('emailSendBtn');
+    const err = document.getElementById('emailError');
+    const email = (inp.value || '').trim();
+
+    // Validate
+    const emailRe = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRe.test(email)) {
+      err.style.display = 'block';
+      inp.focus();
+      return;
+    }
+    err.style.display = 'none';
+    inp.disabled = true;
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الإرسال...';
+
+    try {
+      // Gửi email vào chat như user nhập → Dify nhận và xử lý
+      // Đồng thời gọi Apps Script để queue Fanar eval
+      const card = document.getElementById('emailCard');
+      if (card) card.remove();
+
+      emailSent    = true;
+      waitingEmail = false;
+
+      // Hiện email user vừa nhập như 1 message
+      addMsg(`<span style="direction:ltr;unicode-bidi:embed">${escHtml(email)}</span>`, 'user');
+
+      // Gọi Dify với email → Dify sẽ validate và trả về confirm message
+      showTyping();
+      const res = await fetch(`${API_BASE}/chat-messages`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inputs: {}, query: email,
+          response_mode: 'streaming',
+          conversation_id: convId, user: userId,
+        }),
+      });
+
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      hideTyping();
+
+      const botRow    = addMsg('', 'bot');
+      const botBubble = botRow.querySelector('.bubble.bot');
+      const tsEl      = botBubble.querySelector('.timestamp');
+      let   fullText  = '';
+
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let   buf2    = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf2 += decoder.decode(value, { stream: true });
+        const lines = buf2.split('\n');
+        buf2 = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim();
+          if (!raw || raw === '[DONE]') continue;
+          try {
+            const d2 = JSON.parse(raw);
+            if (d2.event === 'message' && d2.answer) {
+              fullText += d2.answer;
+              botBubble.innerHTML = escHtml(fullText).replace(/\n/g, '<br>');
+              if (tsEl) botBubble.appendChild(tsEl);
+              scrollDown();
+            }
+            if (d2.event === 'message_end' && d2.conversation_id) convId = d2.conversation_id;
+          } catch(_) {}
+        }
+      }
+
+      // Kiểm tra Dify confirm email hợp lệ hay yêu cầu nhập lại
+      // QUAN TRỌNG: check confirmed TRƯỚC waitingEmail
+      if (detectEmailConfirmed(fullText)) {
+        // ✅ Email đúng → Dify confirm "ستتلقى النتائج خلال 5 دقائق"
+        emailSent    = true;
+        waitingEmail = false;
+        surveyDone   = true;
+
+        // Xóa email card nếu còn
+        const oldCard = document.getElementById('emailCard');
+        if (oldCard) oldCard.remove();
+
+        // Lock toàn bộ UI
+        document.getElementById('ansChips').style.display = 'none';
+        document.getElementById('inp').disabled = true;
+        document.getElementById('inp').placeholder = 'تم إرسال بريدك الإلكتروني';
+        document.getElementById('sendBtn').disabled = true;
+
+        // Gọi Apps Script queue Fanar eval (fire & forget)
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, conversation_id: convId, user_id: userId })
+        }).catch(() => {});
+
+      } else if (detectWaitingEmail(fullText)) {
+        // ❌ Email sai → Dify yêu cầu nhập lại
+        emailSent    = false;
+        waitingEmail = false; // reset để showEmailCard chạy được
+        showEmailCard();
+      } else {
+        // Fallback không xác định → kết thúc an toàn
+        surveyDone = true;
+        document.getElementById('inp').disabled = true;
+        document.getElementById('sendBtn').disabled = true;
+      }
+
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = 'إرسال';
+      inp.disabled = false;
+      err.textContent = 'تعذّر الإرسال، حاول مرة أخرى';
+      err.style.display = 'block';
+      emailSent = false;
+    }
+  }
+
+  function scrollDown() {
+    const msgs = document.getElementById('msgs');
+    requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+  }
+
+  function setUI(enabled) {
+    const inp = document.getElementById('inp');
+    const btn = document.getElementById('sendBtn');
+    inp.disabled = !enabled;
+    btn.disabled = !enabled;
+    if (started) {
+      document.querySelectorAll('#ansChips .chip').forEach(c => { c.disabled = !enabled; });
+    }
+    if (enabled && !surveyDone && !waitingEmail) inp.focus();
+  }
+
+  function showError(msg) {
+    const b = document.getElementById('errBanner');
+    b.textContent = msg;
+    b.style.display = 'block';
+    clearTimeout(b._timer);
+    b._timer = setTimeout(() => { b.style.display = 'none'; }, 5500);
+  }
+
+  function setOffline(isOffline) {
+    const s = document.getElementById('statusEl');
+    if (isOffline) {
+      s.classList.add('offline');
+      s.querySelector('span').textContent = 'غير متصل';
+    } else {
+      s.classList.remove('offline');
+      s.querySelector('span').textContent = 'متصل';
+    }
+  }
+
+  // ══════════════════════════════════════════════════
+  //  DETECT STATES FROM BOT RESPONSE
+  // ══════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════
+  //  DETECT STATES
+  //  Tất cả state đến từ API Dify — không tự đoán
+  // ══════════════════════════════════════════════════
+
+  // Dify gửi xác nhận email đúng: "ستتلقى النتائج خلال 5 دقائق عبر البريد الإلكتروني"
+  // PHẢI check cái này TRƯỚC detectWaitingEmail vì cũng chứa "5 دقائق"
+  function detectEmailConfirmed(text) {
+    return text.includes('ستتلقى النتائج خلال 5 دقائق');
+  }
+
+  // Dify yêu cầu nhập email (Fanar fail hoặc email sai)
+  // Chuỗi Dify gửi khi fail: "يرجى تزويدنا بعنوان بريدك الإلكتروني لتلقي نتائج تقييمك"
+  // Chuỗi Dify gửi khi email sai: "لقد أكملت الاستبيان بنجاح! يرجى تزويدنا..."
+  function detectWaitingEmail(text) {
+    // Không được match nếu đã confirm (ستتلقى = đã nhận)
+    if (detectEmailConfirmed(text)) return false;
+    const markers = [
+      'يرجى تزويدنا بعنوان بريدك الإلكتروني',
+      'بريد إلكتروني:',
+      'لتلقي نتائج تقييمك'
+    ];
+    return markers.some(k => text.includes(k));
+  }
+
+  // Dify gửi kết quả Fanar thành công (assertion_count >= 31 → NOTIFICATION node)
+  // Nhận biết bằng: text dài > 200 ký tự sau câu 30, hoặc có từ khóa kết quả
+  function detectFanarSuccess(text) {
+    const markers = ['أبرز التخصصات','نمط شخصيتك','نقاط القوة','RIASEC'];
+    return markers.some(k => text.includes(k));
+  }
+
+  function showCompletedUI(emailMode = false) {
+    surveyDone = true;
+    if (!emailMode) updateProgress(30);
+    document.getElementById('ansChips').style.display = 'none';
+    const inp = document.getElementById('inp');
+    inp.disabled = true;
+    inp.placeholder = emailMode ? 'تم إرسال بريدك الإلكتروني' : 'اكتمل الاستبيان';
+    document.getElementById('sendBtn').disabled = true;
+
+    if (!emailMode) {
+      const msgs = document.getElementById('msgs');
+      const card = document.createElement('div');
+      card.className = 'completed-card';
+      card.innerHTML = `
+        <span class="completed-icon">🎓</span>
+        <div class="completed-title">اكتمل الاستبيان بنجاح!</div>
+        <div class="completed-sub">شكراً لمشاركتك. يمكنك الآن قراءة تقريرك الشخصي أعلاه.<br>نتمنى لك مسيرة أكاديمية موفقة ✨</div>`;
+      msgs.appendChild(card);
+      scrollDown();
+    }
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ══════════════════════════════════════════════════
+  //  SEND MESSAGE
+  // ══════════════════════════════════════════════════
+  async function send() {
+    // Nếu đang chờ email → không cho gửi tin nhắn bình thường
+    if (waitingEmail || emailSent) return;
+
+    const inp  = document.getElementById('inp');
+    const text = inp.value.trim();
+    if (!text || busy || surveyDone) return;
+
+    busy = true;
+    inp.value = '';
+    setUI(false);
+    setOffline(false);
+
+    addMsg(escHtml(text), 'user');
+
+    const normalized = text.replace(/[١٢٣٤]/g, d => '١٢٣٤'.indexOf(d) + 1);
+    if (['1','2','3','4'].includes(normalized)) {
+      updateProgress(answerCnt + 1);
+    }
+
+    if (!started && text === 'ابدأ') {
+      started = true;
+      document.getElementById('ansChips').style.display = 'flex';
+    }
+
+    // Nếu đây là câu trả lời thứ 30 → show loading card trước
+    const isLast = answerCnt >= 30;
+    if (isLast) {
+      showTyping();
+      // Đổi placeholder để user biết đang xử lý
+      inp.placeholder = 'جارٍ تحليل نتائجك...';
+    } else {
+      showTyping();
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/chat-messages`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inputs: {}, query: text, response_mode: 'streaming',
+          conversation_id: convId, user: userId,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `خطأ HTTP ${res.status}`);
+      }
+
+      // Giữ typing cho đến token đầu tiên — tránh khoảng trắng
+      if (isLast) { hideTyping(); showLoadingCard(); }
+
+      const botRow    = addMsg('', 'bot');
+      const botBubble = botRow.querySelector('.bubble.bot');
+      const tsEl      = botBubble.querySelector('.timestamp');
+      botRow.style.display = 'none'; // ẩn đến khi có token thật
+      let fullText  = '';
+      let firstToken = false;
+
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let   buf     = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim();
+          if (!raw || raw === '[DONE]') continue;
+
+          try {
+            const data = JSON.parse(raw);
+            if (data.event === 'message' && data.answer) {
+              fullText += data.answer;
+              // Token đầu tiên → ẩn typing/loading, hiện bubble
+              if (!firstToken) {
+                firstToken = true;
+                hideTyping();
+                hideLoadingCard();
+                botRow.style.display = '';
+              }
+              const rendered = escHtml(fullText).replace(/\n/g, '<br>');
+              botBubble.innerHTML = rendered;
+              if (tsEl) botBubble.appendChild(tsEl);
+              scrollDown();
+            }
+            if (data.event === 'message_end') {
+              if (data.conversation_id) convId = data.conversation_id;
+            }
+            if (data.event === 'error') throw new Error(data.message || 'خطأ في البث');
+          } catch (_) {}
+        }
+      }
+
+      // Xong stream → ẩn loading card
+      hideLoadingCard();
+
+      if (fullText) {
+        // Bất kỳ response nào chứa "بريد إلكتروني:" → ẩn 4 chips ngay
+        if (fullText.includes('بريد إلكتروني:') || fullText.includes('بريد إلكتروني')) {
+          document.getElementById('ansChips').style.display = 'none';
+        }
+
+        if (detectWaitingEmail(fullText)) {
+          // Case 1: Fanar fail → Dify hỏi email → hiện input card
+          document.getElementById('ansChips').style.display = 'none';
+          showEmailCard();
+        } else if (detectFanarSuccess(fullText)) {
+          // Case 2: Fanar thành công → kết quả đã hiện trong bubble → kết thúc
+          updateProgress(30);
+          document.getElementById('ansChips').style.display = 'none';
+          showCompletedUI(false);
+        } else {
+          // Case 3: Survey vẫn đang tiếp tục (câu hỏi tiếp theo)
+          if (!surveyDone && !waitingEmail) {
+            document.getElementById('inp').placeholder = 'اكتب ابدأ، أو 1 - 2 - 3 - 4 ...';
+            setUI(true);
+          }
+        }
+      }
+
+    } catch (err) {
+      hideTyping();
+      hideLoadingCard();
+      setOffline(true);
+      console.error('Dify API Error:', err);
+
+      // Nếu lỗi sau câu 30 → show email card luôn
+      if (isLast) {
+        addMsg('⚠️ <strong>تعذّر تحليل نتائجك</strong><br>يرجى إدخال بريدك الإلكتروني لنرسل لك التقرير.', 'bot');
+        showEmailCard();
+      } else {
+        addMsg(`⚠️ <strong>حدث خطأ أثناء الاتصال</strong><br>${escHtml(err.message)}<br><br>يرجى المحاولة مرة أخرى.`, 'bot');
+        showError('تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت.');
+        if (!surveyDone) setUI(true);
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  function sendChip(val) {
+    if (waitingEmail || emailSent) return;
+    document.getElementById('inp').value = val;
+    send();
+  }
+
+  function onKey(e) {
+    if (e.key === 'Enter') { e.preventDefault(); send(); }
+  }
+
+  window.addEventListener('online',  () => setOffline(false));
+  window.addEventListener('offline', () => setOffline(true));
+  </script>
+</body>
+</html>
